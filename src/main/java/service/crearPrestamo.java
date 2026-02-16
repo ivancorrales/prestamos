@@ -1,11 +1,8 @@
 package service;
 
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-
-import java.util.HashMap;
 import java.util.Map;
 
-public class PrestamoService {
+public class crearPrestamo {
 
         private final Map<String
 
