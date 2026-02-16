@@ -1,6 +1,6 @@
 package es.fplumara.dam1.prestamos.model;
 
-public enum Estdomaterial {
+public enum EstadoMaterial {
     DISPONIBLE,
     PRESTADO,
     BAJA,
