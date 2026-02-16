@@ -6,7 +6,7 @@ import java.util.*;
 
 public class baseRepository {
 
-    public class BaseRepository<T extends Identificable> implements Repositry<T> {
+    public class BaseRepository<T extends Identificable> implements Repository<T> {
 
         protected Map<String, T> data = new HashMap<>();
 
@@ -18,6 +18,11 @@ public class baseRepository {
         @Override
         public Optional<T> findById(String id) {
             return Optional.ofNullable(data.get(id));
+        }
+
+        @Override
+        public List<T> listall() {
+            return List.of();
         }
 
         @Override
