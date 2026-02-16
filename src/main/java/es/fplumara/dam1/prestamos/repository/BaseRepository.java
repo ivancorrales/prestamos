@@ -3,9 +3,6 @@ package es.fplumara.dam1.prestamos.repository;
 import es.fplumara.dam1.prestamos.model.Identificable;
 
 import java.util.*;
-
-public class baseRepository {
-
     public class BaseRepository<T extends Identificable> implements Repository<T> {
 
         protected Map<String, T> data = new HashMap<>();
@@ -35,5 +32,5 @@ public class baseRepository {
             data.remove(id);
         }
     }
-}
+
 

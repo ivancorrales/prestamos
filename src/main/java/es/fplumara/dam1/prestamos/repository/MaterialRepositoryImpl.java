@@ -1,4 +1,6 @@
 package es.fplumara.dam1.prestamos.repository;
 
-public class MaterialRepositoryImpl extends baseRepository{
+import es.fplumara.dam1.prestamos.model.Material;
+
+public class MaterialRepositoryImpl extends BaseRepository<Material> {
 }

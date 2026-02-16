@@ -1,5 +1,22 @@
 package es.fplumara.dam1.prestamos.app;
 
+import es.fplumara.dam1.prestamos.csv.CSVMaterialExporter;
+import es.fplumara.dam1.prestamos.csv.CSVMaterialImporter;
+import es.fplumara.dam1.prestamos.csv.RegistroMaterialCsv;
+import es.fplumara.dam1.prestamos.model.EstadoMaterial;
+import es.fplumara.dam1.prestamos.model.Material;
+import es.fplumara.dam1.prestamos.model.Portatil;
+import es.fplumara.dam1.prestamos.model.Proyector;
+import es.fplumara.dam1.prestamos.repository.MaterialRepositoryImpl;
+import es.fplumara.dam1.prestamos.repository.PrestamoRepositoryImpl;
+import es.fplumara.dam1.prestamos.service.MaterialService;
+import es.fplumara.dam1.prestamos.service.PrestamoService;
+
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /**
  * Main de ejemplo para demostrar el flujo mínimo del examen (sin menú complejo).
  * La idea es que este método ejecute una "demo" por consola.
@@ -9,45 +26,68 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("Examen DAM1 - Préstamo de Material (Java 21)");
 
-        /*
-         * FLUJO MÍNIMO OBLIGATORIO (lo que debe hacer tu main)
-         *
-         * 1) Crear repositorios en memoria
-         *    - Crear MaterialRepositoryImpl (almacena materiales en memoria).
-         *    - Crear PrestamoRepositoryImpl (almacena préstamos en memoria).
-         *
-         * 2) Crear servicios
-         *    - Crear MaterialService usando el repositorio de materiales.
-         *    - Crear PrestamoService usando el repositorio de materiales y el de préstamos.
-         *
-         * 3) Cargar materiales desde CSV (código proporcionado)
-         *    - Usar CsvMaterialImporter para leer "materiales.csv".
-         *    - El importer devuelve registros (por ejemplo RegistroMaterialCsv).
-         *    - Convertir cada registro a tu modelo:
-         *        - Si tipo == "PORTATIL" -> crear Portatil (extra = ramGB)
-         *        - Si tipo == "PROYECTOR" -> crear Proyector (extra = lumens)
-         *      (aplicando estado y etiquetas)
-         *    - Registrar cada Material llamando a MaterialService.registrarMaterial(...)
-         *
-         * 4) Crear un préstamo
-         *    - Elegir un id de material existente (por ejemplo "M001").
-         *    - Llamar a PrestamoService.crearPrestamo("M001", "Nombre Profesor", fecha)
-         *    - Comprobar que el material pasa a estado PRESTADO
-         *
-         * 5) Listar por consola
-         *    - Imprimir todos los materiales (MaterialService.listar()) mostrando: id, nombre, estado, tipo.
-         *    - Imprimir todos los préstamos (PrestamoService.listarPrestamos()) mostrando: id, idMaterial, profesor, fecha.
-         *
-         * 6) Devolver el material
-         *    - Llamar a PrestamoService.devolverMaterial("M001")
-         *    - Comprobar que vuelve a estado DISPONIBLE
-         *
-         * 7) Exportar a CSV (código proporcionado)
-         *    - Convertir tu lista de Material a la estructura que pida el exporter (por ejemplo RegistroMaterialCsv).
-         *    - Usar CsvMaterialExporter para escribir "salida_materiales.csv".
-         *
-         * Nota:
-         * - No hace falta interfaz, ni menú, ni pedir datos por teclado: valores fijos y salida por consola es suficiente.
-         */
-    }
-}
+                // 1) Crear repositorios
+                MaterialRepositoryImpl materialRepo = new MaterialRepositoryImpl();
+                PrestamoRepositoryImpl prestamoRepo = new PrestamoRepositoryImpl();
+
+                // 2) Crear servicios
+                MaterialService materialService = new MaterialService(materialRepo);
+                PrestamoService prestamoService = new PrestamoService(materialRepo, prestamoRepo);
+
+                // 3) Cargar materiales desde CSV
+                CSVMaterialImporter importer = new CSVMaterialImporter();
+                List<RegistroMaterialCsv> registros = importer.leer("data/materiales.csv");
+
+                for (RegistroMaterialCsv f : registros) {
+                    Material m;
+                    Set<String> etiquetas = f.etiquetas() != null ? f.etiquetas() : new HashSet<>();
+                    if ("PORTATIL".equals(f.tipo())) {
+                        m = new Portatil(f.id(), f.nombre(), EstadoMaterial.valueOf(f.estado()), etiquetas, f.extra());
+                    } else {
+                        m = new Proyector(f.id(), f.nombre(), EstadoMaterial.valueOf(f.estado()), etiquetas, f.extra());
+                    }
+                    materialService.registrarMaterial(m);
+                }
+
+                // 4) Crear un préstamo
+                String idMaterialPrestamo = "M001"; // it should exost in CSV
+                String profesor = "Profesor X";
+                prestamoService.crearPrestamo(idMaterialPrestamo, profesor, LocalDate.now());
+
+                // 5) Listar materiales
+                System.out.println("** Lista de materiales **");
+                for (Material m : materialService.listar()) {
+                    System.out.println(m.getId() + m.getNombre()  + m.getEstado() + m.getTipo());
+                }
+
+                // Listar préstamos
+                System.out.println("** Lista de prestamos **");
+                for (var p : prestamoService.listarPrestamos()) {
+                    System.out.println(p.getId()+ p.getIdMaterial() + p.getProfesor() + p.getFecha());
+                }
+
+                // 6) Devolver el material
+                prestamoService.devolverMaterial(idMaterialPrestamo);
+
+                // 7) Exportar a CSV
+                CSVMaterialExporter exporter = new CSVMaterialExporter();
+                List<RegistroMaterialCsv> exportList = materialService.listar().stream().map(m -> {
+                    int extra = 0;
+                    if (m instanceof Portatil portatil) extra = portatil.getRamGB();
+                    else if (m instanceof Proyector proyector) extra = proyector.getLumens();
+
+                    return new RegistroMaterialCsv(
+                            m.getTipo(),
+                            m.getId(),
+                            m.getNombre(),
+                            m.getEstado().name(),
+                            extra,
+                            m.getEtiquetas()
+                    );
+                }).toList();
+
+                exporter.escribir("data/salida_materiales.csv", exportList);
+
+                System.out.println("Proceso completado. CSV exportado.");
+            }
+        }

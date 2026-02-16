@@ -1,4 +1,6 @@
 package es.fplumara.dam1.prestamos.repository;
 
-public class PrestamoRepositoryImpl extends baseRepository  {
+import es.fplumara.dam1.prestamos.model.Prestamo;
+
+public class PrestamoRepositoryImpl extends BaseRepository<Prestamo> {
 }
