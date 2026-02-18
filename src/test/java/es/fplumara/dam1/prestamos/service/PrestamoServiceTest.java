@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import static es.fplumara.dam1.prestamos.model.Material.getEstado;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -28,40 +29,37 @@ import static org.mockito.Mockito.*;
 class PrestamoServiceTest {
 
     @Mock
-    private MaterialRepositoryImpl materialRepository;
+    private BaseRepository<Material> materialRepository;
     @Mock
-    private PrestamoRepositoryImpl prestamoBaseRepository;
+    private BaseRepository<Prestamo> prestamoRepository;
     @InjectMocks
     private PrestamoService prestamoService;
 
-    private Material disponibleMaterial;
-    private Material materialPrestado;
-    private final String MaterialID = "M001";
+    private final String MaterialId = "M001";
     private final String PROFESSOR = "Ivan";
     private final LocalDate TODAY = LocalDate.now();
 
+    private Material material;
+
     @BeforeEach
     void setUp() {
-        disponibleMaterial = new Portatil(MaterialID, "Portatil Aula 1",
+        material = new Portatil(MaterialId, "Portatil Aula 1",
                 EstadoMaterial.DISPONIBLE, null, 9);
-        materialPrestado = new Portatil(MaterialID, "Portatil Aula 1",
-                EstadoMaterial.PRESTADO, null, 9);
     }
 
-    @Test
-    void crearPrestamo_ok_cambiaEstado_y_guarda() {
-        // Arrange
-        when(materialRepository.findById(MaterialID)).thenReturn(Optional.of(disponibleMaterial));
-        Prestamo prestamo = prestamoService.crearPrestamo();
-        assertEquals(EstadoMaterial.PRESTADO, disponibleMaterial.getEstado());
-         verify(materialRepository).save(disponibleMaterial);
-        verify(materialRepository).save(any(Material.class));
-        verify(prestamoBaseRepository).save(any(Prestamo.class));
 
+        @Test
+        void crearPrestamo_ok_cambiaEstado_y_guarda() {
+            // Only mock what's necessary
+            when(materialRepository.findById(MaterialId)).thenReturn(Optional.of(material));
 
+            prestamoService.crearPrestamo(MaterialId, PROFESSOR, TODAY);
 
+            assertEquals(EstadoMaterial.PRESTADO, getEstado());
+            verify(materialRepository).save(material);
+            verify(prestamoRepository).save(any(Prestamo.class));
+        }
     }
-}
 
 // - crearPrestamo_materialNoExiste_lanzaNoEncontrado()
     // - crearPrestamo_materialNoDisponible_lanzaMaterialNoDisponible()

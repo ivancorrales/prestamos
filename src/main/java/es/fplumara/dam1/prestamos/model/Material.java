@@ -6,7 +6,7 @@ public abstract class Material implements Identificable {
 
         private String id;
         private String nombre;
-        private EstadoMaterial estado;   // will check in service
+        private static EstadoMaterial estado;   // will check in service
         private Set<String> etiquetas = new HashSet<>();
 
         public Material(String id, String nombre, EstadoMaterial estado, Set<String> etiquetas) {
@@ -15,7 +15,7 @@ public abstract class Material implements Identificable {
             this.estado = estado;
             if (etiquetas != null) this.etiquetas.addAll(etiquetas);
         }
-        public EstadoMaterial getEstado() {
+        public static EstadoMaterial getEstado() {
             return estado;
         }
 
