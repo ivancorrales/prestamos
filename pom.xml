@@ -15,6 +15,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <surefire.version>3.2.5</surefire.version>
     </properties>
+
     <build>
         <plugins>
             <plugin>
@@ -24,6 +25,7 @@
                     <useModulePath>false</useModulePath>
                 </configuration>
             </plugin>
+
             <plugin>
                 <artifactId>exec-maven-plugin</artifactId>
                 <groupId>org.codehaus.mojo</groupId>
@@ -32,6 +34,7 @@
                     <mainClass>es.fplumara.dam1.prestamos.app.Main</mainClass>
                 </configuration>
             </plugin>
+
         </plugins>
     </build>
     <dependencies>
